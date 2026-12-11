@@ -1,0 +1,8 @@
+<aside class="admin-sidebar">
+    <a href="/supervisor" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Supervisor workspace</small></span></a>
+    <nav class="admin-sidebar-nav" aria-label="Supervisor navigation">
+        <a class="admin-sidebar-link <%= active === 'dashboard' ? 'active' : '' %>" href="/supervisor"><span class="sidebar-icon">D</span>Dashboard</a>
+        <a class="admin-sidebar-link <%= active === 'profile' ? 'active' : '' %>" href="/supervisor/profile"><span class="sidebar-icon">U</span>Profile</a>
+    </nav>
+    <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/supervisor/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+</aside>

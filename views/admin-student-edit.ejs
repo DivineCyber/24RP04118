@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student Account | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP</strong><small>Administrator</small></span></a>
+        <nav class="admin-sidebar-nav" aria-label="Administrator navigation"><a class="admin-sidebar-link" href="/admin">Dashboard</a><a class="admin-sidebar-link" href="/admin/proposals">Proposal review</a><a class="admin-sidebar-link active" href="/admin/students">Student accounts</a><a class="admin-sidebar-link" href="/admin/staff">Staff accounts</a></nav>
+        <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+    </aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="welcome-section"><div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h1>Edit student account</h1><p>Update the profile and program information stored in the database.</p></div></section>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <section class="content-card account-edit-card">
+            <form action="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/edit" method="POST" class="staff-create-form account-edit-form">
+                <label for="StudentRegNumber">Registration number</label><input id="StudentRegNumber" value="<%= student.StudentRegNumber %>" readonly>
+                <label for="StudentFirstName">First name</label><input id="StudentFirstName" name="StudentFirstName" value="<%= student.StudentFirstName || '' %>" maxlength="100" required>
+                <label for="StudentLastName">Last name</label><input id="StudentLastName" name="StudentLastName" value="<%= student.StudentLastName || '' %>" maxlength="100" required>
+                <label for="StudentGender">Gender</label><select id="StudentGender" name="StudentGender" required><option value="">Choose gender</option><option value="Male" <%= student.StudentGender === 'Male' ? 'selected' : '' %>>Male</option><option value="Female" <%= student.StudentGender === 'Female' ? 'selected' : '' %>>Female</option></select>
+                <label for="StudentEmail">Email</label><input id="StudentEmail" type="email" name="StudentEmail" value="<%= student.StudentEmail || '' %>" maxlength="150" required>
+                <label for="StudentPhoneNumber">Phone</label><input id="StudentPhoneNumber" type="tel" name="StudentPhoneNumber" value="<%= student.StudentPhoneNumber || '' %>" maxlength="20" required>
+                <label for="DepartmentCode">Department</label><select id="DepartmentCode" name="DepartmentCode" required><option value="">Choose department</option><% departments.forEach(department => { %><option value="<%= department.DepartmentCode %>" <%= student.DepartmentCode === department.DepartmentCode ? 'selected' : '' %>><%= department.DepartmentName %></option><% }) %></select>
+                <label for="StudentOptionCode">Program option</label><select id="StudentOptionCode" name="StudentOptionCode" required><option value="">Choose program option</option><% options.forEach(option => { %><option value="<%= option.OptionCode %>" data-department="<%= option.DepartmentCode %>" <%= student.StudentOptionCode === option.OptionCode ? 'selected' : '' %>><%= option.OptionName %></option><% }) %></select>
+                <p class="form-hint">If you change the program, existing proposals will be updated to that program. Any supervisor outside the new department will be unassigned.</p>
+                <div class="account-actions"><button class="btn-primary" type="submit">Save changes</button><a class="btn-secondary" href="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/view">Cancel</a></div>
+            </form>
+        </section>
+    </main>
+    <script>
+        (() => {
+            const department = document.getElementById('DepartmentCode');
+            const option = document.getElementById('StudentOptionCode');
+            if (!department || !option) return;
+            const filter = () => {
+                let keep = false;
+                Array.from(option.options).slice(1).forEach(item => {
+                    const visible = Boolean(department.value) && item.dataset.department === department.value;
+                    item.hidden = !visible;
+                    item.disabled = !visible;
+                    if (visible && item.selected) keep = true;
+                });
+                if (!keep) option.value = '';
+                option.disabled = !department.value;
+            };
+            department.addEventListener('change', filter);
+            filter();
+        })();
+    </script>
+</body>
+</html>

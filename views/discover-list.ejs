@@ -1,0 +1,22 @@
+<% if (projects.length === 0) { %>
+    <div class="empty-state"><div class="empty-icon">⌕</div><h3>No approved projects found</h3><p><%= keyword ? 'Try another search term.' : 'Approved projects will appear here.' %></p></div>
+<% } else { %>
+    <div class="library-grid">
+        <% projects.forEach(project => { %>
+            <article class="library-card">
+                <span class="status-badge status-<%= project.ProjectStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= project.ProjectStatus %></span>
+                <h3><%= project.ProjectName %></h3>
+                <% if (project.OptionName) { %><span class="library-program"><%= project.OptionName %></span><% } %>
+                <% if (project.DepartmentName) { %><span class="library-program"><%= project.DepartmentName %></span><% } %>
+                <p><%= project.ProjectAbstract %></p>
+                <a class="action-link view-link" href="<%= project.StudentRegNumber === student.StudentRegNumber ? `/projects/view/${project.ProjectCode}` : `/discover/view/${project.ProjectCode}` %>">View project →</a>
+            </article>
+        <% }) %>
+    </div>
+    <% if (totalPages > 1) { %>
+        <div class="pagination"><span class="pagination-info">Page <%= page %> of <%= totalPages %></span><div class="pagination-buttons">
+            <% if (page > 1) { %><a class="page-link" href="/discover?page=<%= page - 1 %>&q=<%= encodeURIComponent(keyword || '') %>">← Previous</a><% } %>
+            <% if (page < totalPages) { %><a class="page-link" href="/discover?page=<%= page + 1 %>&q=<%= encodeURIComponent(keyword || '') %>">Next →</a><% } %>
+        </div></div>
+    <% } %>
+<% } %>

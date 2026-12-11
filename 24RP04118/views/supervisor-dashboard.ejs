@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor Dashboard | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <a href="/supervisor" class="navbar-brand"><span class="brand-icon small">RP</span>Supervisor Portal</a>
+        <div class="nav-right"><span class="nav-user"><%= staff.name %></span><form action="/supervisor/logout" method="POST"><button class="logout-btn" type="submit">Sign out</button></form></div>
+    </nav>
+    <main class="dashboard-container staff-dashboard">
+        <section class="welcome-section"><div><span class="eyebrow">SUPERVISOR WORKSPACE</span><h1>Assigned projects</h1><p>Review student work and record progress updates.</p><% if (department) { %><p class="supervisor-program"><strong>Department:</strong> <%= department.DepartmentName %></p><% } %></div></section>
+        <% if (!department) { %><div class="alert alert-error" role="alert">Your department has not been set yet. Contact the administrator so you can be assigned projects from your program.</div><% } %>
+        <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+        <% if (!projects.length) { %><section class="content-card empty-state"><h2>No projects assigned</h2><p>Pending proposals are reviewed by the administrator. Approved projects appear here after the administrator assigns them to you.</p><a href="/admin/login" class="btn-secondary">Administrator sign in</a></section><% } %>
+        <% projects.forEach(project => { %>
+            <section class="content-card supervisor-project-card">
+                <div class="staff-project-title"><div><span class="eyebrow">PROJECT #<%= project.ProjectCode %> · <%= project.StudentRegNumber %></span><h2><%= project.ProjectName %></h2><p>Student: <%= project.StudentFirstName || '' %> <%= project.StudentLastName || '' %> · <%= project.StudentEmail || '' %></p></div><span class="status-badge status-<%= project.ProjectStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= project.ProjectStatus %></span></div>
+                <p class="staff-project-abstract"><%= project.ProjectAbstract %></p>
+                <% const projectUpdates = updates.filter(update => update.ProjectCode === project.ProjectCode); %>
+                <div class="progress-history">
+                    <h3>Latest progress update</h3>
+                    <% if (!projectUpdates.length) { %><p>No progress update recorded yet.</p><% } %>
+                    <% projectUpdates.forEach(update => { %><div class="progress-update-row"><strong><%= update.ProgressPercent %>% · <%= update.ProjectStatus %></strong><time><%= new Date(update.created_at).toLocaleString() %></time><% if (update.UpdateNotes) { %><p><%= update.UpdateNotes %></p><% } %></div><% }) %>
+                </div>
+                <div class="conversation-section">
+                    <h3>Student conversation</h3>
+                    <% const projectMessages = messages.filter(message => message.ProjectCode === project.ProjectCode); %>
+                    <% if (!projectMessages.length) { %><p>No messages yet.</p><% } %>
+                    <% projectMessages.forEach(message => { %><div class="conversation-message"><strong><%= message.SenderRole === 'Student' ? 'Student' : 'You' %></strong><time><%= new Date(message.created_at).toLocaleString() %></time><p><%= message.MessageBody %></p></div><% }) %>
+                    <form class="conversation-form" action="/supervisor/projects/<%= project.ProjectCode %>/messages" method="POST">
+                        <label for="reply-<%= project.ProjectCode %>">Reply to student</label>
+                        <textarea id="reply-<%= project.ProjectCode %>" name="message" rows="3" maxlength="4000" required placeholder="Write a reply..."></textarea>
+                        <button class="btn-primary" type="submit">Send reply</button>
+                    </form>
+                </div>
+                <% if (project.ProjectStatus !== 'Completed') { %>
+                    <form class="progress-form" action="/supervisor/projects/<%= project.ProjectCode %>/progress" method="POST">
+                        <h3>Record an update</h3>
+                        <div class="progress-form-row"><div><label for="progress-<%= project.ProjectCode %>">Progress (%)</label><input id="progress-<%= project.ProjectCode %>" type="number" name="progress" min="0" max="100" value="<%= projectUpdates.length ? projectUpdates[0].ProgressPercent : 0 %>" required></div>
+                            <div><label for="status-<%= project.ProjectCode %>">Status</label><select id="status-<%= project.ProjectCode %>" name="status"><option value="Approved" <%= project.ProjectStatus === 'Approved' ? 'selected' : '' %>>Approved</option><option value="In Progress" <%= project.ProjectStatus === 'In Progress' ? 'selected' : '' %>>In Progress</option><option value="Completed">Completed</option></select></div></div>
+                        <label for="notes-<%= project.ProjectCode %>">Update notes</label><textarea id="notes-<%= project.ProjectCode %>" name="notes" rows="3" placeholder="Milestones, feedback, or next steps"></textarea>
+                        <button class="btn-primary" type="submit">Save progress update</button>
+                    </form>
+                <% } %>
+            </section>
+        <% }) %>
+        <footer class="dashboard-footer"><a href="/admin/login">Administrator sign in</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+</body>
+</html>

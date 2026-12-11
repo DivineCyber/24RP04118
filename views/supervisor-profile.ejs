@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Supervisor Profile | RP FYP Portal</title><link rel="stylesheet" href="/css/style.css"></head>
+<body class="dashboard-page admin-layout supervisor-layout">
+    <%- include('supervisor-sidebar', { active: 'profile' }) %>
+    <main class="dashboard-container admin-main staff-dashboard student-main">
+        <header class="student-topbar"><span>Account settings</span><a class="student-notification" href="/supervisor" aria-label="Supervisor dashboard">&#128276;</a></header>
+        <section class="welcome-section"><div><span class="eyebrow">SUPERVISOR ACCOUNT</span><h1>My profile</h1><p>Update your contact information or change your password.</p></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <section class="content-card profile-card"><div class="content-heading"><div><h2>Profile details</h2><p>Contact your administrator to change your department or email address.</p></div></div>
+            <form action="/supervisor/profile" method="POST" class="student-profile-form">
+                <label for="SupervisorEmail">Email</label><input id="SupervisorEmail" value="<%= supervisor.SupervisorEmail %>" readonly>
+                <label for="SupervisorFirstName">First name</label><input id="SupervisorFirstName" name="SupervisorFirstName" value="<%= supervisor.SupervisorFirstName || '' %>" maxlength="100" required>
+                <label for="SupervisorLastName">Last name</label><input id="SupervisorLastName" name="SupervisorLastName" value="<%= supervisor.SupervisorLastName || '' %>" maxlength="100" required>
+                <label for="SupervisorPhoneNumber">Phone</label><input id="SupervisorPhoneNumber" name="SupervisorPhoneNumber" value="<%= supervisor.SupervisorPhoneNumber || '' %>" maxlength="20" required>
+                <label for="DepartmentName">Department</label><input id="DepartmentName" value="<%= supervisor.DepartmentName || 'Not assigned' %>" readonly>
+                <div class="account-actions"><button class="btn-primary" type="submit">Save profile</button><a class="btn-secondary" href="/supervisor">Cancel</a></div>
+            </form>
+        </section>
+        <section class="content-card profile-card"><div class="content-heading"><div><h2>Change password</h2><p>Enter your current password and choose a new one.</p></div></div>
+            <form action="/supervisor/profile/password" method="POST" class="password-change-form">
+                <label for="currentPassword">Current password</label><input id="currentPassword" type="password" name="currentPassword" autocomplete="current-password" required>
+                <label for="newPassword">New password</label><input id="newPassword" type="password" name="newPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" name="confirmPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                <div class="account-actions"><button class="btn-primary" type="submit">Change password</button></div>
+            </form>
+        </section>
+        <footer class="dashboard-footer">RP Musanze - Final Year Project Management System</footer>
+    </main>
+</body>
+</html>

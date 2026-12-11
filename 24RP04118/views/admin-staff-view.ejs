@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Account | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar"><a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP</strong><small>Administrator</small></span></a><nav class="admin-sidebar-nav" aria-label="Administrator navigation"><a class="admin-sidebar-link" href="/admin">Dashboard</a><a class="admin-sidebar-link" href="/admin/proposals">Proposal review</a><a class="admin-sidebar-link" href="/admin/students">Student accounts</a><a class="admin-sidebar-link active" href="/admin/staff">Staff accounts</a></nav><div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div></aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="welcome-section"><div><span class="eyebrow">ACCOUNT DETAILS</span><h1><%= supervisor.SupervisorFirstName %> <%= supervisor.SupervisorLastName %></h1><p>Staff account and assigned project status.</p></div><div class="account-actions"><a class="btn-secondary" href="/admin/staff/<%= encodeURIComponent(supervisor.SupervisorEmail) %>/edit">Edit account</a><a class="btn-secondary" href="/admin/staff">Back to staff</a></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <section class="content-card account-detail-card"><div class="account-detail-grid">
+            <div><span>Email</span><strong><a href="mailto:<%= supervisor.SupervisorEmail %>"><%= supervisor.SupervisorEmail %></a></strong></div>
+            <div><span>Phone</span><strong><%= supervisor.SupervisorPhoneNumber || 'Not provided' %></strong></div>
+            <div><span>Department</span><strong><%= supervisor.DepartmentName || 'Not set' %></strong></div>
+            <div><span>Account status</span><strong><span class="status-badge <%= supervisor.AccountStatus === 'Active' ? 'status-approved' : 'status-rejected' %>"><%= supervisor.AccountStatus %></span></strong></div>
+            <div><span>Assigned project code</span><strong><%= supervisor.ProjectCode ? '#' + supervisor.ProjectCode : 'No project assigned' %></strong></div>
+            <div><span>Assigned project</span><strong><%= supervisor.AssignedProjectName || 'None' %></strong></div>
+            <div><span>Project status</span><strong><% if (supervisor.ProjectCode) { const projectStatus = supervisor.AssignedProjectStatus || 'Unknown'; %><span class="status-badge status-<%= projectStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= projectStatus %></span><% } else { %>No project assigned<% } %></strong></div>
+        </div><p class="form-hint">Password hashes are private and are not displayed.</p></section>
+        <footer class="dashboard-footer"><a href="/admin/staff">Back to staff accounts</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+</body>
+</html>

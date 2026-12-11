@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff accounts | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Administrator</small></span></a>
+        <nav class="admin-sidebar-nav" aria-label="Administrator navigation">
+            <a class="admin-sidebar-link" href="/admin"><span class="sidebar-icon">D</span>Dashboard</a>
+            <a class="admin-sidebar-link" href="/admin/proposals"><span class="sidebar-icon">P</span>Proposals</a>
+            <a class="admin-sidebar-link" href="/admin/students"><span class="sidebar-icon">S</span>Student accounts</a>
+            <a class="admin-sidebar-link active" href="/admin/staff"><span class="sidebar-icon">F</span>Staff accounts</a>
+        </nav>
+        <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+    </aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="admin-page-heading"><div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h1>Coordinator and supervisor accounts</h1><p>Create and manage registered staff who review proposals and supervise projects.</p></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <section class="content-card admin-directory" data-admin-directory>
+            <div class="admin-add-panel"><div><span class="eyebrow">STAFF REGISTRATION</span><h2>Create staff account</h2><p>Register a supervisor and assign their academic department.</p></div><a class="btn-primary" href="/supervisor/register">Create staff account</a></div>
+            <div class="admin-section-heading"><div><h2>Staff accounts</h2><p>Search staff and review account or assignment status.</p></div><span class="admin-result-count" data-table-count><%= supervisors.length %> accounts</span></div>
+            <div class="admin-table-tools"><label class="admin-search"><span>Search staff accounts</span><input type="search" data-table-search placeholder="Name, email, department, project..." autocomplete="off"></label><label class="admin-filter"><span>Account status</span><select data-table-filter><option value="">All statuses</option><option>Active</option><option>Password reset required</option><option>Pending</option><option>Approved</option><option>In Progress</option><option>Completed</option></select></label></div>
+            <% if (!supervisors.length) { %><div class="empty-state"><h3>No staff accounts yet</h3><p>Registered supervisors will appear here with their department and project assignment.</p></div><% } else { %>
+                <div class="table-wrapper admin-table-wrapper"><table class="project-table admin-data-table"><thead><tr><th>Staff member</th><th>Email</th><th>Phone</th><th>Department</th><th>Account status</th><th>Assigned project</th><th>Project status</th><th>Actions</th></tr></thead><tbody>
+                    <% supervisors.forEach(supervisor => { const projectStatus = supervisor.AssignedProjectStatus || ''; %>
+                        <tr data-directory-row data-status="<%= `${supervisor.AccountStatus.toLowerCase()},${projectStatus.toLowerCase()}` %>">
+                            <td><strong><%= supervisor.SupervisorFirstName %> <%= supervisor.SupervisorLastName %></strong></td><td><a href="mailto:<%= supervisor.SupervisorEmail %>"><%= supervisor.SupervisorEmail %></a></td><td><%= supervisor.SupervisorPhoneNumber || 'Not provided' %></td><td><%= supervisor.DepartmentName || 'Not assigned' %></td>
+                            <td><span class="status-badge <%= supervisor.AccountStatus === 'Active' ? 'status-approved' : 'status-rejected' %>"><%= supervisor.AccountStatus %></span></td><td><%= supervisor.AssignedProjectName || 'Not assigned' %><% if (supervisor.ProjectCode) { %><small class="table-subline">Project #<%= supervisor.ProjectCode %></small><% } %></td>
+                            <td><% if (supervisor.ProjectCode) { %><span class="status-badge status-<%= (projectStatus || 'unknown').toLowerCase().replace(/\s+/g, '-') %>"><%= projectStatus || 'Unknown' %></span><% } else { %><span class="account-state">—</span><% } %></td>
+                            <td class="account-row-actions"><a class="btn-primary admin-table-action" href="/admin/staff/<%= encodeURIComponent(supervisor.SupervisorEmail) %>/view">View</a><a class="admin-text-action" href="/admin/staff/<%= encodeURIComponent(supervisor.SupervisorEmail) %>/edit">Edit</a><form action="/admin/staff/<%= encodeURIComponent(supervisor.SupervisorEmail) %>/delete" method="POST" onsubmit="return confirm('Delete this staff account? Any assigned project will remain and become unassigned.');"><button class="admin-delete-link" type="submit">Delete</button></form></td>
+                        </tr>
+                    <% }) %>
+                </tbody></table></div><div class="admin-pagination" data-table-pagination></div>
+            <% } %>
+        </section>
+        <footer class="dashboard-footer"><a href="/admin">Back to dashboard</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+    <script src="/admin-tables.js"></script>
+</body>
+</html>

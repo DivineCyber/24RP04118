@@ -1,0 +1,33 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My Profile | RP FYP Portal</title><link rel="stylesheet" href="/css/style.css"></head>
+<body class="dashboard-page admin-layout student-layout">
+    <%- include('student-sidebar', { active: 'profile' }) %>
+    <main class="dashboard-container admin-main staff-dashboard student-main">
+        <header class="student-topbar"><span>Account settings</span><a class="student-notification" href="/projects" aria-label="Return to dashboard notifications">&#128276;</a></header>
+        <section class="welcome-section"><div><span class="eyebrow">STUDENT ACCOUNT</span><h1>My profile</h1><p>View and update your contact information.</p></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <section class="content-card profile-card">
+            <form action="/student/profile" method="POST" class="student-profile-form">
+                <label for="StudentRegNumber">Registration number</label><input id="StudentRegNumber" value="<%= student.StudentRegNumber %>" readonly>
+                <label for="StudentFirstName">First name</label><input id="StudentFirstName" name="StudentFirstName" value="<%= student.StudentFirstName || '' %>" maxlength="100" autocomplete="given-name" required>
+                <label for="StudentLastName">Last name</label><input id="StudentLastName" name="StudentLastName" value="<%= student.StudentLastName || '' %>" maxlength="100" autocomplete="family-name" required>
+                <label for="StudentGender">Gender</label><select id="StudentGender" name="StudentGender" required><option value="">Choose gender</option><option value="Male" <%= student.StudentGender === 'Male' ? 'selected' : '' %>>Male</option><option value="Female" <%= student.StudentGender === 'Female' ? 'selected' : '' %>>Female</option></select>
+                <label for="StudentEmail">Email</label><input id="StudentEmail" type="email" name="StudentEmail" value="<%= student.StudentEmail || '' %>" maxlength="150" autocomplete="email" required>
+                <label for="StudentPhoneNumber">Phone</label><input id="StudentPhoneNumber" type="tel" name="StudentPhoneNumber" value="<%= student.StudentPhoneNumber || '' %>" maxlength="20" autocomplete="tel" required>
+                <div class="account-actions"><button class="btn-primary" type="submit">Save profile</button><a class="btn-secondary" href="/projects">Cancel</a></div>
+            </form>
+        </section>
+        <section class="content-card profile-card"><div class="content-heading"><div><h2>Change password</h2><p>Enter your current password and choose a new one.</p></div></div>
+            <form action="/student/profile/password" method="POST" class="password-change-form">
+                <label for="currentPassword">Current password</label><input id="currentPassword" type="password" name="currentPassword" autocomplete="current-password" required>
+                <label for="newPassword">New password</label><input id="newPassword" type="password" name="newPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" name="confirmPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+                <div class="account-actions"><button class="btn-primary" type="submit">Change password</button></div>
+            </form>
+        </section>
+        <footer class="dashboard-footer">RP Musanze Â· Final Year Project Management System</footer>
+    </main>
+</body>
+</html>

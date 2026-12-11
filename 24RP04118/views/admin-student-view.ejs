@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Student account | RP FYP Portal</title><link rel="stylesheet" href="/css/style.css"></head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Administrator</small></span></a>
+        <nav class="admin-sidebar-nav" aria-label="Administrator navigation"><a class="admin-sidebar-link" href="/admin">Dashboard</a><a class="admin-sidebar-link" href="/admin/proposals">Proposals</a><a class="admin-sidebar-link active" href="/admin/students">Student accounts</a><a class="admin-sidebar-link" href="/admin/staff">Staff accounts</a></nav>
+        <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+    </aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="admin-page-heading"><div><span class="eyebrow">STUDENT ACCOUNT</span><h1><%= student.StudentFirstName %> <%= student.StudentLastName %></h1><p>Profile, proposal attachments and supervisor assignments.</p></div><div class="account-actions"><a class="btn-secondary" href="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/edit">Edit account</a><a class="btn-secondary" href="/admin/students">All students</a></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <section class="content-card account-detail-card"><div class="account-detail-grid">
+            <div><span>Registration number</span><strong><%= student.StudentRegNumber %></strong></div><div><span>Gender</span><strong><%= student.StudentGender || 'Not provided' %></strong></div><div><span>Email</span><strong><a href="mailto:<%= student.StudentEmail %>"><%= student.StudentEmail %></a></strong></div><div><span>Phone</span><strong><%= student.StudentPhoneNumber || 'Not provided' %></strong></div><div><span>Department</span><strong><%= student.DepartmentName || 'Not selected' %></strong></div><div><span>Program option</span><strong><%= student.OptionName || 'Not selected' %></strong></div><div><span>Account created</span><strong><%= student.created_at ? new Date(student.created_at).toLocaleString() : '—' %></strong></div><div><span>Last updated</span><strong><%= student.updated_at ? new Date(student.updated_at).toLocaleString() : '—' %></strong></div>
+        </div><p class="form-hint">Password hashes are private and are not displayed.</p></section>
+        <section class="content-card account-projects-card">
+            <div class="content-heading"><h2>Student proposals</h2><p><%= projects.length %> proposal<%= projects.length === 1 ? '' : 's' %></p></div>
+            <% if (!projects.length) { %><div class="empty-state"><p>This student has not submitted a proposal.</p></div><% } else { %>
+                <div class="table-wrapper"><table class="project-table admin-data-table"><thead><tr><th>Project</th><th>Status</th><th>Supervisor</th><th>Dissertation</th><th>Source code</th><th>Created</th></tr></thead><tbody>
+                    <% projects.forEach(project => { const status = project.ProjectStatus || 'Unknown'; const canAssign = ['Approved', 'In Progress', 'Completed'].includes(status); const departmentSupervisors = supervisors.filter(supervisor => supervisor.SupervisorDepartmentCode === project.DepartmentCode); %>
+                        <tr>
+                            <td><a href="/admin/proposals/<%= project.ProjectCode %>"><strong>#<%= project.ProjectCode %></strong><small><%= project.ProjectName %></small></a></td><td><span class="status-badge status-<%= status.toLowerCase().replace(/\s+/g, '-') %>"><%= status %></span></td>
+                            <td><% if (canAssign) { %><form class="admin-project-assignment" action="/admin/projects/<%= project.ProjectCode %>/assign" method="POST"><input type="hidden" name="returnTo" value="/admin/students/<%= student.StudentRegNumber %>/view"><label>Assign supervisor<select name="supervisorEmail"><option value="">Unassigned</option><% departmentSupervisors.forEach(supervisor => { %><option value="<%= supervisor.SupervisorEmail %>" <%= project.AssignedSupervisorEmail === supervisor.SupervisorEmail ? 'selected' : '' %>><%= supervisor.SupervisorFirstName %> <%= supervisor.SupervisorLastName %></option><% }) %></select></label><button class="btn-primary" type="submit" <%= departmentSupervisors.length ? '' : 'disabled' %>>Save</button></form><% if (!departmentSupervisors.length) { %><small>No supervisor for this department.</small><% } %><% } else { %><%= project.AssignedSupervisorEmail || 'Available after approval' %><% } %></td>
+                            <td><% if (project.ProjectDissertation) { const url = /^https?:\/\//i.test(project.ProjectDissertation) ? project.ProjectDissertation : `/admin/projects/${project.ProjectCode}/attachments/dissertation`; %><a href="<%= url %>">Download</a><% } else { %>Not uploaded<% } %></td>
+                            <td><% if (project.ProjectSourceCodes) { const url = /^https?:\/\//i.test(project.ProjectSourceCodes) ? project.ProjectSourceCodes : `/admin/projects/${project.ProjectCode}/attachments/source`; %><a href="<%= url %>">Download</a><% } else { %>Not uploaded<% } %></td>
+                            <td><%= project.created_at ? new Date(project.created_at).toLocaleDateString() : '—' %></td>
+                        </tr>
+                    <% }) %>
+                </tbody></table></div>
+            <% } %>
+        </section>
+        <footer class="dashboard-footer"><a href="/admin/students">Back to student accounts</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+</body>
+</html>

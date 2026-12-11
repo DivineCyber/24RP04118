@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= project ? 'Edit Project' : 'New Proposal' %> | RP FYP</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="dashboard-page admin-layout student-layout">
+    <%- include('student-sidebar', { active: 'projects' }) %>
+
+    <nav class="navbar">
+
+        <a href="/projects" class="navbar-brand">
+            <span class="brand-icon small">RP</span>
+            RP FYP Portal
+        </a>
+
+        <a href="/projects" class="nav-back">
+            ← Back to projects
+        </a>
+
+    </nav>
+
+    <main class="dashboard-container admin-main staff-dashboard student-main">
+        <header class="student-topbar"><span>Project proposal</span><a class="student-notification" href="/projects" aria-label="Notifications">&#128276;</a></header>
+
+        <div class="content-card form-card">
+
+            <div class="form-heading">
+                <span class="eyebrow">PROJECT MANAGEMENT</span>
+
+                <h2>
+                    <%= project ? 'Edit Your Proposal' : 'Submit New Proposal' %>
+                </h2>
+
+                <p>
+                    Provide clear information about your final year project.
+                </p>
+            </div>
+
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <% if (!options || options.length === 0) { %>
+                <div class="alert alert-error">No program options are configured yet. Ask the administrator to add your program first.</div>
+            <% } %>
+
+            <form id="proposal-form" action="<%= formAction %>" method="POST">
+
+                <div class="form-group">
+                    <label for="OptionCode">Department</label>
+                    <select id="OptionCode" name="OptionCode" required <%= !options || options.length === 0 || programLocked ? 'disabled' : '' %>>
+                        <option value="">Choose your program</option>
+                        <% (options || []).forEach(option => { %>
+                            <option value="<%= option.OptionCode %>" <%= (project && project.OptionCode === option.OptionCode) || (programLocked && options.length === 1) ? 'selected' : '' %>><%= option.DepartmentName || option.OptionName %></option>
+                        <% }) %>
+                    </select>
+                    <% if (programLocked && options && options.length === 1) { %><input type="hidden" name="OptionCode" value="<%= options[0].OptionCode %>"><% } %>
+                </div>
+
+                <div class="form-group">
+                    <label>Project Name</label>
+
+                    <input
+                        type="text"
+                        name="ProjectName"
+                        id="ProjectName"
+                        data-project-id="<%= project ? project.ProjectCode : '' %>"
+                        value="<%= project ? project.ProjectName : '' %>"
+                        placeholder="Enter your project title"
+                        maxlength="200"
+                        required
+                    >
+                    <small id="title-duplicate-status" class="title-check-status" aria-live="polite">Project titles are checked against existing proposals in your department.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Problem Statement</label>
+
+                    <textarea
+                        name="ProjectProblems"
+                        placeholder="Describe the problem your project intends to solve..."
+                        required
+                    ><%= project ? project.ProjectProblems : '' %></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Proposed Solution</label>
+
+                    <textarea
+                        name="ProjectSolutions"
+                        placeholder="Explain how your project will solve the problem..."
+                        required
+                    ><%= project ? project.ProjectSolutions : '' %></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Project Abstract</label>
+
+                    <textarea
+                        name="ProjectAbstract"
+                        placeholder="Provide a brief overview of your project..."
+                        required
+                    ><%= project ? project.ProjectAbstract : '' %></textarea>
+                </div>
+
+                <section class="proposal-attachments">
+                    <div><h3>Proposal attachments <span>Optional</span></h3><p>Attach your dissertation document and a compressed source-code folder. Maximum 10 MB each.</p></div>
+                    <label class="attachment-picker" for="ProjectDissertationFile"><span class="attachment-icon">PDF</span><span><strong>Dissertation</strong><small>PDF, DOC or DOCX<% if (project && project.ProjectDissertation) { %><span class="attachment-current">Current file attached</span><% } %></small></span><input id="ProjectDissertationFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" name="ProjectDissertationFile"></label>
+                    <label class="attachment-picker" for="ProjectSourceCodeFile"><span class="attachment-icon">ZIP</span><span><strong>Source code</strong><small>ZIP, 7Z or RAR<% if (project && project.ProjectSourceCodes) { %><span class="attachment-current">Current file attached</span><% } %></small></span><input id="ProjectSourceCodeFile" type="file" accept=".zip,.7z,.rar,application/zip,application/x-7z-compressed,application/vnd.rar,application/x-rar-compressed" name="ProjectSourceCodeFile"></label>
+                </section>
+                <div id="proposal-submit-error" class="alert alert-error" role="alert" hidden></div>
+
+                <div class="form-actions">
+
+                    <a href="/projects" class="btn-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn-primary" <%= !options || options.length === 0 ? 'disabled' : '' %>>
+                        <%= project ? 'Save Changes' : 'Submit Proposal' %>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <script>
+        (() => {
+            const form = document.getElementById('proposal-form');
+            const errorBox = document.getElementById('proposal-submit-error');
+            if (!form) return;
+            const fileAsDataUrl = file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, data: reader.result });
+                reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+                reader.readAsDataURL(file);
+            });
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                errorBox.hidden = true;
+                const submitButton = form.querySelector('button[type="submit"]');
+                const originalText = submitButton.textContent;
+                submitButton.disabled = true;
+                submitButton.textContent = 'Submitting proposal...';
+                try {
+                    const payload = {};
+                    for (const [key, value] of new FormData(form).entries()) {
+                        if (!(value instanceof File)) payload[key] = value;
+                    }
+                    for (const [field, kind] of [['ProjectDissertationFile', 'dissertation'], ['ProjectSourceCodeFile', 'source']]) {
+                        const file = form.elements[field].files[0];
+                        if (file) {
+                            if (file.size > 10 * 1024 * 1024) throw new Error(`${kind === 'source' ? 'Source code' : 'Dissertation'} must be no larger than 10 MB.`);
+                            payload[field] = await fileAsDataUrl(file);
+                        }
+                    }
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        window.location.href = '/projects?message=' + encodeURIComponent('<%= project ? "Proposal updated successfully." : "Project submitted successfully." %>');
+                    } else if (response.headers.get('content-type')?.includes('application/json')) {
+                        const result = await response.json();
+                        throw new Error(result.error || 'Unable to save this proposal.');
+                    } else {
+                        document.open();
+                        document.write(await response.text());
+                        document.close();
+                    }
+                } catch (error) {
+                    errorBox.textContent = error.message || 'Unable to submit this proposal.';
+                    errorBox.hidden = false;
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalText;
+                }
+            });
+        })();
+
+        (() => {
+            const titleInput = document.getElementById('ProjectName');
+            const status = document.getElementById('title-duplicate-status');
+            if (!titleInput || !status) return;
+
+            let timer;
+            let controller;
+            titleInput.addEventListener('input', () => {
+                clearTimeout(timer);
+                controller?.abort();
+                const title = titleInput.value.trim();
+                status.className = 'title-check-status';
+                status.textContent = title.length < 3
+                            ? 'Project titles are checked against existing proposals in your department.'
+                    : 'Checking for a duplicate title...';
+                if (title.length < 3) return;
+
+                timer = setTimeout(async () => {
+                    controller = new AbortController();
+                    const query = new URLSearchParams({ q: title });
+                    const projectId = titleInput.dataset.projectId;
+                    if (projectId) query.set('exclude', projectId);
+                    try {
+                        const response = await fetch(`/projects/title-check?${query}`, { signal: controller.signal });
+                        if (!response.ok) throw new Error('Title check failed.');
+                        const result = await response.json();
+                        if (result.duplicate) {
+                            status.className = 'title-check-status is-duplicate';
+                            status.textContent = `A project with this title already exists in the ${result.duplicate.DepartmentName || 'same'} department (Project #${result.duplicate.ProjectCode}, ${result.duplicate.ProjectStatus}). Please change the title before submitting.`;
+                        } else {
+                            status.className = 'title-check-status is-available';
+                            status.textContent = 'No matching project title found in your department.';
+                        }
+                    } catch (error) {
+                        if (error.name !== 'AbortError') status.textContent = 'Could not check the title right now. It will be checked when you submit.';
+                    }
+                }, 350);
+            });
+        })();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Supervisor Account | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="staff-auth-page">
+    <main class="staff-auth-card">
+        <span class="eyebrow">SUPERVISOR REGISTRATION</span>
+        <h1>Create supervisor account</h1>
+        <p>Register to sign in, view assigned projects, and communicate with students.</p>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <% if (!departments.length) { %><div class="alert alert-error">Supervisor registration requires an administrator to configure departments first.</div><% } %>
+        <form action="/supervisor/register" method="POST">
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" value="<%= old.firstName || '' %>" required autocomplete="given-name">
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" value="<%= old.lastName || '' %>" required autocomplete="family-name">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" value="<%= old.email || '' %>" required autocomplete="email">
+            <label for="phoneNumber">Phone number</label>
+            <input id="phoneNumber" type="tel" name="phoneNumber" value="<%= old.phoneNumber || '' %>" required autocomplete="tel">
+            <label for="departmentCode">Department and program</label>
+            <select id="departmentCode" name="departmentCode" required <%= !departments.length ? 'disabled' : '' %>>
+                <option value="">Choose your department</option>
+                <% departments.forEach(department => { %><option value="<%= department.DepartmentCode %>" <%= old.departmentCode === department.DepartmentCode ? 'selected' : '' %>><%= department.DepartmentName %></option><% }) %>
+            </select>
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" minlength="8" required autocomplete="new-password">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password" name="confirmPassword" minlength="8" required autocomplete="new-password">
+            <button class="btn-primary staff-submit" type="submit" <%= !departments.length ? 'disabled' : '' %>>Create account</button>
+        </form>
+        <p class="staff-auth-links"><a href="/supervisor/login">Already registered? Sign in</a></p>
+    </main>
+</body>
+</html>

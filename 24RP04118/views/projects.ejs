@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Projects | RP FYP</title>
+
+   <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+
+        <a href="/projects" class="navbar-brand">
+            <span class="brand-icon small">RP</span>
+            <span>RP FYP Portal</span>
+        </a>
+
+        <div class="nav-right">
+
+            <a href="/discover" class="nav-back">Approved Library</a>
+            <a href="/admin/login" class="nav-back">Administrator</a>
+
+            <span class="nav-user">
+                <%= student.StudentFirstName %>
+            </span>
+
+            <form action="/logout" method="POST">
+                <button class="logout-btn" type="submit">
+                    Sign out
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+
+            <div>
+                <span class="eyebrow">STUDENT WORKSPACE</span>
+
+                <h1>
+                    Hello, <%= student.StudentFirstName %>.
+                </h1>
+
+                <p>
+                    Manage your final year project proposals in one place.
+                </p>
+            </div>
+
+            <a href="/projects/new" class="btn-primary new-project-btn">
+                + New Proposal
+            </a>
+
+        </section>
+
+        <% if (error) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (typeof query !== 'undefined' && query.message) { %>
+            <div class="alert alert-success">
+                <%= query.message %>
+            </div>
+        <% } %>
+
+        <section class="stats-section">
+
+            <div class="stat-card">
+                <span class="stat-label">YOUR PROPOSALS</span>
+                <strong><%= total %></strong>
+                <span class="stat-description">Total submitted projects</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">CURRENT PAGE</span>
+                <strong><%= page %></strong>
+                <span class="stat-description">Page <%= page %> of <%= totalPages %></span>
+            </div>
+
+        </section>
+
+        <section class="content-card">
+
+            <div class="content-heading">
+
+                <div>
+                    <h2>My Projects</h2>
+                    <p>View and manage your submitted proposals.</p>
+                </div>
+
+            </div>
+
+            <div class="search-container">
+
+                <span class="search-icon">⌕</span>
+
+                <input
+                    type="search"
+                    id="search"
+                    value="<%= keyword %>"
+                    placeholder="Search titles, details, program, status..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+            <div id="project-results">
+
+                <%- include('project-list', {
+                    projects,
+                    page,
+                    totalPages,
+                    keyword
+                }) %>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            RP Musanze · Final Year Project Management System
+            <a href="/admin/login">Administrator sign in</a>
+        </footer>
+
+    </main>
+
+    <script src="/projects.js"></script>
+
+</body>
+</html>

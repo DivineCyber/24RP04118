@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | RP FYP Portal</title>
+   <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="register-page">
+
+    <div class="auth-container">
+
+        <div class="auth-card register-card">
+
+            <div class="register-heading">
+                <span class="auth-tag">STUDENT REGISTRATION</span>
+                <h1>Create your account</h1>
+                <p class="subtitle">Enter your details to access the project portal.</p>
+            </div>
+
+            <% if (error) { %>
+                <div class="auth-alert auth-error" role="alert"><%= error %></div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="auth-alert auth-success" role="status"><%= success %></div>
+            <% } %>
+
+            <% if (!options || !options.length) { %>
+                <div class="auth-alert auth-error">Student registration is not available until the administrator adds a program option.</div>
+            <% } %>
+
+            <form action="/register" method="POST">
+                <div class="register-fields">
+                    <div class="register-field">
+                        <label for="StudentRegNumber">Registration Number</label>
+                        <input id="StudentRegNumber" type="text" name="StudentRegNumber" value="<%= old && old.StudentRegNumber || '' %>" placeholder="e.g. 24012345" autocomplete="username" required>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentFirstName">First Name</label>
+                        <input id="StudentFirstName" type="text" name="StudentFirstName" value="<%= old && old.StudentFirstName || '' %>" placeholder="Your first name" autocomplete="given-name" required>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentLastName">Last Name</label>
+                        <input id="StudentLastName" type="text" name="StudentLastName" value="<%= old && old.StudentLastName || '' %>" placeholder="Your last name" autocomplete="family-name" required>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentGender">Gender</label>
+                        <select id="StudentGender" name="StudentGender" required>
+                            <option value="">Select gender</option>
+                            <option value="Male" <%= old && old.StudentGender === 'Male' ? 'selected' : '' %>>Male</option>
+                            <option value="Female" <%= old && old.StudentGender === 'Female' ? 'selected' : '' %>>Female</option>
+                        </select>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentEmail">Email Address</label>
+                        <input id="StudentEmail" type="email" name="StudentEmail" value="<%= old && old.StudentEmail || '' %>" placeholder="name@example.com" autocomplete="email" required>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentPhoneNumber">Phone Number</label>
+                        <input id="StudentPhoneNumber" type="tel" name="StudentPhoneNumber" value="<%= old && old.StudentPhoneNumber || '' %>" placeholder="Your phone number" autocomplete="tel" required>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentDepartmentCode">Department</label>
+                        <select id="StudentDepartmentCode" name="StudentDepartmentCode" required <%= !departments || !departments.length ? 'disabled' : '' %>>
+                            <option value="">Choose your department</option>
+                            <% (departments || []).forEach(department => { %>
+                                <option value="<%= department.DepartmentCode %>" <%= old && old.StudentDepartmentCode === department.DepartmentCode ? 'selected' : '' %>><%= department.DepartmentName %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="register-field">
+                        <label for="StudentOptionCode">Program / Option</label>
+                        <select id="StudentOptionCode" name="StudentOptionCode" required <%= !options || !options.length ? 'disabled' : '' %>>
+                            <option value="">Choose your program</option>
+                            <% (options || []).forEach(option => { %>
+                                <option value="<%= option.OptionCode %>" <%= old && old.StudentOptionCode === option.OptionCode ? 'selected' : '' %>><%= option.OptionName %> · <%= option.DepartmentName %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="register-field">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <div class="register-field">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input id="confirmPassword" type="password" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" minlength="8" required>
+                    </div>
+                </div>
+                <button type="submit" <%= !options || !options.length ? 'disabled' : '' %>>Create Account <span aria-hidden="true">→</span></button>
+            </form>
+
+            <p class="bottom-text">
+                Already have an account?
+                <a href="/login">Login</a>
+            </p>
+
+        </div>
+
+    </div>
+
+    <script>
+        (() => {
+            const departmentSelect = document.getElementById('StudentDepartmentCode');
+            const programSelect = document.getElementById('StudentOptionCode');
+            const programDepartments = <%- JSON.stringify((options || []).map(option => ({ code: option.OptionCode, department: option.DepartmentCode }))) %>;
+            if (!departmentSelect || !programSelect) return;
+
+            const filterPrograms = () => {
+                const departmentCode = departmentSelect.value;
+                let selectedProgramIsVisible = false;
+
+                Array.from(programSelect.options).slice(1).forEach(option => {
+                    const program = programDepartments.find(item => item.code === option.value);
+                    const visible = Boolean(departmentCode) && program && program.department === departmentCode;
+                    option.hidden = !visible;
+                    option.disabled = !visible;
+                    if (visible && option.selected) selectedProgramIsVisible = true;
+                });
+
+                if (!selectedProgramIsVisible) programSelect.value = '';
+                programSelect.disabled = !departmentCode;
+            };
+
+            departmentSelect.addEventListener('change', filterPrograms);
+            filterPrograms();
+        })();
+    </script>
+</body>
+</html>

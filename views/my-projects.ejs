@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My Projects | RP FYP Portal</title><link rel="stylesheet" href="/css/style.css"></head>
+<body class="dashboard-page admin-layout student-layout">
+    <%- include('student-sidebar', { active: 'projects' }) %>
+    <main class="dashboard-container admin-main staff-dashboard student-main">
+        <header class="student-topbar"><span>My projects</span><a class="student-notification" href="/projects" aria-label="Notifications">&#128276;</a></header>
+        <section class="welcome-section"><div><span class="eyebrow">PROJECT MANAGEMENT</span><h1>My Projects</h1><p>View and manage your submitted proposals.</p></div><a href="/projects/new" class="btn-primary">+ New Proposal</a></section>
+        <section class="content-card">
+            <div class="content-heading"><div><h2>Your proposals</h2><p><%= total %> submitted project<%= total === 1 ? '' : 's' %></p></div></div>
+            <div class="search-container"><span class="search-icon">&#8981;</span><input type="search" id="search" data-endpoint="/projects/my/search" value="<%= keyword %>" placeholder="Search titles, details, program, status..." autocomplete="off"></div>
+            <div id="project-results"><%- include('project-list', { projects, page, totalPages, keyword, projectListPath }) %></div>
+        </section>
+        <footer class="dashboard-footer">RP Musanze - Final Year Project Management System</footer>
+    </main>
+    <script src="/projects.js"></script>
+</body>
+</html>

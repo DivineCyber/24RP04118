@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= role === 'admin' ? 'Administrator' : 'Supervisor' %> Sign In | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="staff-auth-page">
+    <main class="staff-auth-card">
+        <span class="eyebrow"><%= role === 'admin' ? 'ADMINISTRATOR ACCESS' : 'SUPERVISOR ACCESS' %></span>
+        <h1>Staff sign in</h1>
+        <p>Sign in to review proposals and manage project progress.</p>
+        <% if (typeof message !== 'undefined' && message) { %><div class="alert alert-success"><%= message %></div><% } %>
+        <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <form action="/<%= role %>/login" method="POST">
+            <label for="email">Work email</label>
+            <input id="email" type="email" name="email" required autocomplete="username">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" required autocomplete="current-password">
+            <button class="btn-primary staff-submit" type="submit">Sign in</button>
+        </form>
+        <% if (role === 'supervisor') { %><p class="staff-auth-links">Need a supervisor account? <a href="/supervisor/register">Create one</a></p><% } %>
+        <p class="staff-auth-links"><a href="/login">Student sign in</a></p>
+    </main>
+</body>
+</html>

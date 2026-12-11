@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student accounts | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Administrator</small></span></a>
+        <nav class="admin-sidebar-nav" aria-label="Administrator navigation">
+            <a class="admin-sidebar-link" href="/admin"><span class="sidebar-icon">D</span>Dashboard</a>
+            <a class="admin-sidebar-link" href="/admin/proposals"><span class="sidebar-icon">P</span>Proposals</a>
+            <a class="admin-sidebar-link active" href="/admin/students"><span class="sidebar-icon">S</span>Student accounts</a>
+            <a class="admin-sidebar-link" href="/admin/staff"><span class="sidebar-icon">F</span>Staff accounts</a>
+        </nav>
+        <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+    </aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="admin-page-heading"><div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h1>Student accounts</h1><p>View student profiles, academic programs and proposal statuses.</p></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <section class="content-card admin-directory" data-admin-directory>
+            <div class="admin-add-panel"><div><span class="eyebrow">STUDENT REGISTRATION</span><h2>Add a student</h2><p>Create a student account with registration and program details.</p></div><a class="btn-primary" href="/register">Add student</a></div>
+            <div class="admin-section-heading"><div><h2>All students</h2><p>Student information and proposal status.</p></div><span class="admin-result-count" data-table-count><%= students.length %> accounts</span></div>
+            <div class="admin-table-tools"><label class="admin-search"><span>Search students</span><input type="search" data-table-search placeholder="Name, registration number, email..." autocomplete="off"></label><label class="admin-filter"><span>Proposal status</span><select data-table-filter><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>In Progress</option><option>Completed</option></select></label></div>
+            <% if (!students.length) { %><div class="empty-state"><h3>No student accounts found</h3><p>Student registrations will appear here.</p></div><% } else { %>
+                <div class="table-wrapper admin-table-wrapper"><table class="project-table admin-data-table"><thead><tr><th>Registration no.</th><th>Student</th><th>Gender</th><th>Email</th><th>Phone</th><th>Department</th><th>Program option</th><th>Proposal status</th><th>Actions</th></tr></thead><tbody>
+                    <% students.forEach(student => { const rowStatuses = student.projects.map(project => (project.ProjectStatus || 'Unknown').toLowerCase()).join(','); %>
+                        <tr data-directory-row data-status="<%= rowStatuses %>">
+                            <td><strong><%= student.StudentRegNumber %></strong></td><td><%= student.StudentFirstName %> <%= student.StudentLastName %></td><td><%= student.StudentGender || 'Not provided' %></td><td><a href="mailto:<%= student.StudentEmail %>"><%= student.StudentEmail %></a></td><td><%= student.StudentPhoneNumber || 'Not provided' %></td><td><%= student.DepartmentName || 'Not selected' %></td><td><%= student.OptionName || 'Not selected' %></td>
+                            <td class="account-project-statuses"><% if (!student.projects.length) { %><span class="account-state">No proposals</span><% } %><% student.projects.forEach(project => { const projectStatus = project.ProjectStatus || 'Unknown'; %><span class="account-project-status"><strong><%= project.ProjectName %></strong><span class="status-badge status-<%= projectStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= projectStatus %></span></span><% }) %></td>
+                            <td class="account-row-actions"><a class="btn-primary admin-table-action" href="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/view">View</a><a class="admin-text-action" href="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/edit">Edit</a><form action="/admin/students/<%= encodeURIComponent(student.StudentRegNumber) %>/delete" method="POST" onsubmit="return confirm('Delete this student account? Their project records will remain without the student account link.');"><button class="admin-delete-link" type="submit">Delete</button></form></td>
+                        </tr>
+                    <% }) %>
+                </tbody></table></div><div class="admin-pagination" data-table-pagination></div>
+            <% } %>
+            <p class="form-hint">Passwords are never displayed. The portal stores password hashes for sign-in security.</p>
+        </section>
+        <footer class="dashboard-footer"><a href="/admin">Back to dashboard</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+    <script src="/admin-tables.js"></script>
+</body>
+</html>

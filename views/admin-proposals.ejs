@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal review | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Administrator</small></span></a>
+        <nav class="admin-sidebar-nav" aria-label="Administrator navigation">
+            <a class="admin-sidebar-link" href="/admin"><span class="sidebar-icon">D</span>Dashboard</a>
+            <a class="admin-sidebar-link active" href="/admin/proposals"><span class="sidebar-icon">P</span>Proposals<% if (pending) { %><span class="sidebar-count"><%= pending %></span><% } %></a>
+            <a class="admin-sidebar-link" href="/admin/students"><span class="sidebar-icon">S</span>Student accounts</a>
+            <a class="admin-sidebar-link" href="/admin/staff"><span class="sidebar-icon">F</span>Staff accounts</a>
+        </nav>
+        <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+    </aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="admin-page-heading"><div><span class="eyebrow">PROJECT OVERSIGHT</span><h1>Proposal review</h1><p>View student submissions, decide on pending proposals and assign supervisors.</p></div><div class="queue-count"><strong><%= pending %></strong><span>awaiting review</span></div></section>
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <section class="content-card admin-directory" data-admin-directory>
+            <div class="admin-section-heading"><div><h2>All proposals</h2><p>Search by project, student, program or status.</p></div><span class="admin-result-count" data-table-count><%= projects.length %> proposals</span></div>
+            <div class="admin-table-tools"><label class="admin-search"><span>Search</span><input type="search" data-table-search placeholder="Search proposals..." autocomplete="off"></label><label class="admin-filter"><span>Status</span><select data-table-filter><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>In Progress</option><option>Completed</option></select></label></div>
+            <% if (!projects.length) { %><div class="empty-state"><h3>No proposals found</h3><p>Submitted projects will appear here for review.</p></div><% } else { %>
+                <div class="table-wrapper admin-table-wrapper"><table class="project-table admin-data-table"><thead><tr><th>Project</th><th>Student reg. no.</th><th>Department</th><th>Submitted</th><th>Decision</th><th>Action</th></tr></thead><tbody>
+                    <% projects.forEach(project => { const status = project.ProjectStatus || 'Pending'; %>
+                        <tr data-directory-row data-status="<%= status.toLowerCase() %>"><td><a class="admin-table-project" href="/admin/proposals/<%= project.ProjectCode %>"><%= project.ProjectName %></a><small>#<%= project.ProjectCode %> · <%= project.OptionName || 'Program not set' %></small></td><td><%= project.StudentRegNumber || 'Unlinked' %></td><td><%= project.DepartmentName || 'Not set' %></td><td><%= project.created_at ? new Date(project.created_at).toLocaleDateString() : '—' %></td><td><span class="status-badge status-<%= status.toLowerCase().replace(/\s+/g, '-') %>"><%= status %></span></td><td><a class="btn-primary admin-table-action" href="/admin/proposals/<%= project.ProjectCode %>">View proposal</a></td></tr>
+                    <% }) %>
+                </tbody></table></div><div class="admin-pagination" data-table-pagination></div>
+            <% } %>
+        </section>
+        <footer class="dashboard-footer"><a href="/admin">Back to dashboard</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+    <script src="/admin-tables.js"></script>
+</body>
+</html>

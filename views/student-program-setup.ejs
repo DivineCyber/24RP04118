@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Program | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="staff-auth-page">
+    <main class="staff-auth-card">
+        <span class="eyebrow">STUDENT ACCOUNT SETUP</span>
+        <h1>Select your program</h1>
+        <p>Your account needs an academic program before you can manage proposals. Your submitted proposals will be linked to this program.</p>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <% if (!options.length) { %><div class="alert alert-error">No program options are configured. Contact the administrator.</div><% } %>
+        <form action="/student/program-setup" method="POST">
+            <label for="StudentOptionCode">Program / Option</label>
+            <select id="StudentOptionCode" name="StudentOptionCode" required <%= !options.length ? 'disabled' : '' %>>
+                <option value="">Choose your program</option>
+                <% options.forEach(option => { %><option value="<%= option.OptionCode %>"><%= option.OptionName %> · <%= option.DepartmentName %></option><% }) %>
+            </select>
+            <button class="btn-primary staff-submit" type="submit" <%= !options.length ? 'disabled' : '' %>>Save program</button>
+        </form>
+        <form action="/logout" method="POST" class="program-setup-logout"><button class="btn-secondary" type="submit">Sign out</button></form>
+    </main>
+</body>
+</html>

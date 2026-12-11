@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Details | RP FYP</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+
+        <a href="/projects" class="navbar-brand">
+            <span class="brand-icon small">RP</span>
+            RP FYP Portal
+        </a>
+
+        <a href="<%= typeof library !== 'undefined' && library ? '/discover' : '/projects' %>" class="nav-back">
+            ← Back to projects
+        </a>
+
+    </nav>
+
+    <main class="form-page-container">
+
+        <section class="content-card details-card">
+
+            <% if (typeof message !== 'undefined' && message) { %><div class="alert alert-success"><%= message %></div><% } %>
+            <span class="eyebrow">PROJECT DETAILS</span>
+
+            <h1><%= project.ProjectName %></h1>
+
+            <div class="details-meta">
+
+                <span class="status-badge status-<%= project.ProjectStatus.toLowerCase().replace(/\s+/g, '-') %>">
+                    <%= project.ProjectStatus %>
+                </span>
+
+                <span>Project ID: <%= project.ProjectCode %></span>
+                <% if (project.OptionName) { %><span>Program: <%= project.OptionName %></span><% } %>
+
+            </div>
+
+            <div class="details-section">
+                <h3>Problem Statement</h3>
+                <p><%= project.ProjectProblems %></p>
+            </div>
+
+            <div class="details-section">
+                <h3>Proposed Solution</h3>
+                <p><%= project.ProjectSolutions %></p>
+            </div>
+
+            <div class="details-section">
+                <h3>Project Abstract</h3>
+                <p><%= project.ProjectAbstract %></p>
+            </div>
+
+            <% if (project.ReviewComment) { %>
+                <div class="details-section"><h3>Review feedback</h3><p><%= project.ReviewComment %></p></div>
+            <% } %>
+
+            <div class="details-section">
+                <h3>Supervisor</h3>
+                <% if (project.AssignedSupervisorEmail) { %>
+                    <p><%= project.AssignedSupervisorFirstName %> <%= project.AssignedSupervisorLastName %> · <%= project.AssignedSupervisorEmail %></p>
+                <% } else { %><p>A supervisor has not been assigned yet.</p><% } %>
+            </div>
+
+            <div class="details-section">
+                <h3>Latest progress update</h3>
+                <% if (!updates || updates.length === 0) { %><p>No progress update has been recorded yet.</p><% } %>
+                <% (updates || []).forEach(update => { %>
+                    <div class="progress-update-row">
+                        <strong><%= update.ProgressPercent %>% · <%= update.ProjectStatus %></strong>
+                        <time><%= new Date(update.created_at).toLocaleString() %></time>
+                        <% if (update.UpdateNotes) { %><p><%= update.UpdateNotes %></p><% } %>
+                    </div>
+                <% }) %>
+            </div>
+
+            <% if (typeof library === 'undefined' || !library) { %>
+                <div class="details-section">
+                    <h3>Proposal attachments</h3>
+                    <% if (project.ProjectDissertation) { %><p><a href="<%= /^upload-[a-f0-9]{32}\./i.test(project.ProjectDissertation) ? `/projects/${project.ProjectCode}/attachments/dissertation` : project.ProjectDissertation %>">Download dissertation</a></p><% } else { %><p>Dissertation not uploaded.</p><% } %>
+                    <% if (project.ProjectSourceCodes) { %><p><a href="<%= /^upload-[a-f0-9]{32}\./i.test(project.ProjectSourceCodes) ? `/projects/${project.ProjectCode}/attachments/source` : project.ProjectSourceCodes %>">Download source code</a></p><% } else { %><p>Source code not uploaded.</p><% } %>
+                </div>
+            <% } %>
+
+            <% if (project.ProjectStatus === 'Completed' && (typeof library === 'undefined' || !library)) { %>
+                <div class="details-section">
+                    <h3>Final deliverables</h3>
+                    <% if (project.ProjectDissertation && project.ProjectSourceCodes) { %>
+                        <p><a href="<%= /^upload-[a-f0-9]{32}\./i.test(project.ProjectDissertation) ? `/projects/${project.ProjectCode}/attachments/dissertation` : project.ProjectDissertation %>" target="_blank" rel="noopener noreferrer">Open dissertation</a></p>
+                        <p><a href="<%= /^upload-[a-f0-9]{32}\./i.test(project.ProjectSourceCodes) ? `/projects/${project.ProjectCode}/attachments/source` : project.ProjectSourceCodes %>" target="_blank" rel="noopener noreferrer">Open source code</a></p>
+                    <% } else { %>
+                        <p>Submit links to the dissertation and implemented source code after completion.</p>
+                    <% } %>
+                    <form action="/projects/<%= project.ProjectCode %>/deliverables" method="POST" class="deliverables-form">
+                        <label for="ProjectDissertation">Dissertation URL</label>
+                        <input id="ProjectDissertation" type="url" name="ProjectDissertation" maxlength="255" value="<%= project.ProjectDissertation && !/^upload-[a-f0-9]{32}\./i.test(project.ProjectDissertation) ? project.ProjectDissertation : '' %>" placeholder="https://..." required>
+                        <label for="ProjectSourceCodes">Source code URL</label>
+                        <input id="ProjectSourceCodes" type="url" name="ProjectSourceCodes" maxlength="255" value="<%= project.ProjectSourceCodes && !/^upload-[a-f0-9]{32}\./i.test(project.ProjectSourceCodes) ? project.ProjectSourceCodes : '' %>" placeholder="https://..." required>
+                        <button class="btn-primary" type="submit">Save final deliverables</button>
+                    </form>
+                </div>
+            <% } %>
+
+            <div class="details-section conversation-section">
+                <h3>Project conversation</h3>
+                <% if (!messages || messages.length === 0) { %><p>No messages yet.</p><% } %>
+                <% (messages || []).forEach(message => { %>
+                    <div class="conversation-message <%= message.SenderRole === 'Student' ? 'conversation-student' : '' %>">
+                        <strong><%= message.SenderRole === 'Student' ? 'You' : 'Supervisor' %></strong>
+                        <time><%= new Date(message.created_at).toLocaleString() %></time>
+                        <p><%= message.MessageBody %></p>
+                    </div>
+                <% }) %>
+                <% if ((typeof library === 'undefined' || !library) && project.AssignedSupervisorEmail && project.ProjectStatus !== 'Pending' && project.ProjectStatus !== 'Rejected') { %>
+                    <form action="/projects/<%= project.ProjectCode %>/messages" method="POST" class="conversation-form">
+                        <label for="studentMessage">Message your supervisor</label>
+                        <textarea id="studentMessage" name="message" rows="3" maxlength="4000" required placeholder="Ask a question or share an update..."></textarea>
+                        <button class="btn-primary" type="submit">Send message</button>
+                    </form>
+                <% } %>
+            </div>
+
+            <div class="timestamp-section">
+
+                <p>
+                    Created:
+                    <%= new Date(project.created_at).toLocaleString() %>
+                </p>
+
+                <p>
+                    Last updated:
+                    <%= new Date(project.updated_at).toLocaleString() %>
+                </p>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a href="/projects" class="btn-secondary">
+                    Back
+                </a>
+
+                <% if (project.ProjectStatus === 'Pending') { %>
+
+                    <a
+                        href="/projects/edit/<%= project.ProjectCode %>"
+                        class="btn-primary"
+                    >
+                        Edit Proposal
+                    </a>
+
+                <% } %>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

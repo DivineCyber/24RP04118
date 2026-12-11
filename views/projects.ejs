@@ -1,0 +1,70 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Projects | RP FYP</title>
+
+   <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="dashboard-page admin-layout student-layout">
+
+    <%- include('student-sidebar', { active: 'dashboard' }) %>
+    <main class="dashboard-container admin-main staff-dashboard student-main">
+        <header class="student-topbar"><span>Student dashboard</span><details class="student-notification-menu"><summary class="student-notification" aria-label="Notifications"><span aria-hidden="true">&#128276;</span><% if (adminUpdates && adminUpdates.length) { %><b><%= adminUpdates.length %></b><% } %></summary><div class="student-notification-panel"><strong>Notifications</strong><% if (adminUpdates && adminUpdates.length) { %><% adminUpdates.forEach(update => { %><a href="/projects/view/<%= update.ProjectCode %>"><span><%= update.ProjectName %></span><small><%= update.ProjectStatus || 'Status updated' %><% if (update.ReviewComment) { %> · <%= update.ReviewComment %><% } %><% if (update.AdminNotification) { %> · <%= update.AdminNotification %><% } %></small></a><% }) %><% } else { %><p>You are all caught up.</p><% } %></div></details></header>
+
+        <section class="welcome-section">
+
+            <div>
+                <span class="eyebrow">STUDENT WORKSPACE</span>
+
+                <h1>
+                    Hello, <%= student.StudentFirstName %>.
+                </h1>
+
+                <p>
+                    Manage your final year project proposals in one place.
+                </p>
+            </div>
+
+            <a href="/projects/new" class="btn-primary new-project-btn">
+                + New Proposal
+            </a>
+
+        </section>
+
+        <% if (error) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (typeof query !== 'undefined' && query.message) { %>
+            <div class="alert alert-success">
+                <%= query.message %>
+            </div>
+        <% } %>
+
+<section class="stats-section">
+
+            <div class="stat-card">
+                <span class="stat-label">YOUR PROPOSALS</span>
+                <strong><%= total %></strong>
+                <span class="stat-description">Total submitted projects</span>
+            </div>
+
+        </section>
+<!-- 
+        <section class="content-card student-projects-shortcut"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Manage your proposals</h2><p>Open your project list to view statuses, edit pending proposals, or start a new one.</p></div><a class="btn-primary" href="/projects/my">Open My Projects</a></section> -->
+
+        <footer class="dashboard-footer">
+            RP Musanze Â· Final Year Project Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>

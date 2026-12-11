@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project Library | RP FYP</title>
+
+   <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="dashboard-page admin-layout student-layout">
+    <%- include('student-sidebar', { active: 'library' }) %>
+
+    <nav class="navbar">
+
+        <a href="/projects" class="navbar-brand">
+            <span class="brand-icon small">RP</span>
+            RP FYP Portal
+        </a>
+
+        <div class="nav-right">
+            <a href="/projects" class="nav-back">My Projects</a>
+
+            <form action="/logout" method="POST">
+                <button type="submit" class="logout-btn">
+                    Sign out
+                </button>
+            </form>
+        </div>
+
+    </nav>
+
+    <main class="dashboard-container admin-main staff-dashboard student-main">
+        <header class="student-topbar"><span>Approved Library</span><a class="student-notification" href="/projects" aria-label="Notifications">&#128276;</a></header>
+
+        <section class="welcome-section">
+
+            <div>
+                <span class="eyebrow">RESEARCH AND DISCOVERY</span>
+
+                <h1>Project Library</h1>
+
+                <p>
+                    Explore approved and completed projects from across the portal before submitting your idea.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="content-card">
+
+            <div class="content-heading">
+                <h2>Explore Existing Projects</h2>
+                <p>
+                    Search project titles, descriptions, solutions, departments, programs, status, and student details across the portal.
+                </p>
+            </div>
+
+            <div class="search-container">
+
+                <span class="search-icon">⌕</span>
+
+                <input
+                    type="search"
+                    id="search"
+                    data-endpoint="/discover/search"
+                    value="<%= keyword %>"
+                    placeholder="Search all approved projects..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+            <div id="project-results">
+
+                <%- include('discover-list', {
+                    projects,
+                    page,
+                    totalPages,
+                    keyword
+                }) %>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="/projects.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Staff Account | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar"><a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP</strong><small>Administrator</small></span></a><nav class="admin-sidebar-nav" aria-label="Administrator navigation"><a class="admin-sidebar-link" href="/admin">Dashboard</a><a class="admin-sidebar-link" href="/admin/proposals">Proposal review</a><a class="admin-sidebar-link" href="/admin/students">Student accounts</a><a class="admin-sidebar-link active" href="/admin/staff">Staff accounts</a></nav><div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div></aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="welcome-section"><div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h1>Edit staff account</h1><p>Update the supervisor profile and department stored in the database.</p></div></section>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <section class="content-card account-edit-card"><form action="/admin/staff/<%= encodeURIComponent(supervisor.SupervisorEmail) %>/edit" method="POST" class="staff-create-form account-edit-form">
+            <label for="SupervisorEmail">Email</label><input id="SupervisorEmail" type="email" name="SupervisorEmail" value="<%= supervisor.SupervisorEmail || '' %>" maxlength="150" required>
+            <label for="SupervisorFirstName">First name</label><input id="SupervisorFirstName" name="SupervisorFirstName" value="<%= supervisor.SupervisorFirstName || '' %>" maxlength="100" required>
+            <label for="SupervisorLastName">Last name</label><input id="SupervisorLastName" name="SupervisorLastName" value="<%= supervisor.SupervisorLastName || '' %>" maxlength="100" required>
+            <label for="SupervisorPhoneNumber">Phone</label><input id="SupervisorPhoneNumber" name="SupervisorPhoneNumber" value="<%= supervisor.SupervisorPhoneNumber || '' %>" maxlength="20" required>
+            <label for="SupervisorDepartmentCode">Department</label><select id="SupervisorDepartmentCode" name="SupervisorDepartmentCode" required><option value="">Choose department</option><% departments.forEach(department => { %><option value="<%= department.DepartmentCode %>" <%= supervisor.SupervisorDepartmentCode === department.DepartmentCode ? 'selected' : '' %>><%= department.DepartmentName %></option><% }) %></select>
+            <p class="form-hint">Changing to a different department will unassign an incompatible project. The project itself will remain.</p>
+            <div class="account-actions"><button class="btn-primary" type="submit">Save changes</button><a class="btn-secondary" href="/admin/staff/<%= encodeURIComponent(supervisor.SupervisorEmail) %>/view">Cancel</a></div>
+        </form></section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | RP FYP Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <section class="auth-brand">
+            <div class="brand-logo">RP</div>
+
+            <p class="brand-label">RP MUSANZE</p>
+
+            <h1>Final Year Project Portal</h1>
+
+            <p class="brand-description">
+                A central place to manage, organize and track
+                your final year academic projects.
+            </p>
+
+            <div class="brand-footer">
+                STUDENT MANAGEMENT SYSTEM
+            </div>
+        </section>
+
+        <section class="auth-content">
+
+            <div class="auth-heading">
+                <span class="auth-tag">STUDENT ACCESS</span>
+
+                <h2>Welcome back</h2>
+
+                <p>Sign in to continue managing your project.</p>
+            </div>
+
+            <% if (error) { %>
+                <div class="auth-alert auth-error">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="auth-alert auth-success">
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <form action="/login" method="POST" class="auth-form">
+
+                <div class="form-group">
+                    <label for="StudentRegNumber">
+                        Registration Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="StudentRegNumber"
+                        name="StudentRegNumber"
+                        placeholder="Enter your registration number"
+                        value="<%= old && old.StudentRegNumber ? old.StudentRegNumber : '' %>"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="StudentPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="StudentPassword"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Sign In
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-register">
+                Don't have an account?
+                <a href="/register">Create account</a>
+            </div>
+
+            <div class="staff-auth-links">
+                <a href="/supervisor/login">Supervisor access</a>
+                <span>·</span>
+            </div>
+
+            <div class="auth-copyright">
+                © 2026 RP Musanze | Final Year Project Portal
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

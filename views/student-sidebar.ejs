@@ -1,0 +1,10 @@
+<aside class="admin-sidebar">
+    <a href="/projects" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Student workspace</small></span></a>
+    <nav class="admin-sidebar-nav" aria-label="Student navigation">
+        <a class="admin-sidebar-link <%= active === 'dashboard' ? 'active' : '' %>" href="/projects"><span class="sidebar-icon">D</span>Dashboard</a>
+        <a class="admin-sidebar-link <%= active === 'projects' ? 'active' : '' %>" href="/projects/my"><span class="sidebar-icon">P</span>My Projects</a>
+        <a class="admin-sidebar-link <%= active === 'library' ? 'active' : '' %>" href="/discover"><span class="sidebar-icon">L</span>Approved Library</a>
+        <a class="admin-sidebar-link <%= active === 'profile' ? 'active' : '' %>" href="/student/profile"><span class="sidebar-icon">U</span>Profile</a>
+    </nav>
+    <div class="admin-sidebar-footer"><span class="sidebar-user"><%= student.StudentFirstName %> <%= student.StudentLastName %></span><form action="/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+</aside>

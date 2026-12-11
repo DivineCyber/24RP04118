@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard | RP FYP Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page admin-layout">
+    <aside class="admin-sidebar">
+        <a href="/admin" class="admin-sidebar-brand"><span class="brand-icon small">RP</span><span><strong>RP FYP PORTAL</strong><small>Administrator</small></span></a>
+        <nav class="admin-sidebar-nav" aria-label="Administrator navigation">
+            <a class="admin-sidebar-link active" href="/admin"><span class="sidebar-icon">D</span>Dashboard</a>
+            <a class="admin-sidebar-link" href="/admin/proposals"><span class="sidebar-icon">P</span>Proposals<% if (stats.pending) { %><span class="sidebar-count"><%= stats.pending %></span><% } %></a>
+            <a class="admin-sidebar-link" href="/admin/students"><span class="sidebar-icon">S</span>Student accounts</a>
+            <a class="admin-sidebar-link" href="/admin/staff"><span class="sidebar-icon">F</span>Staff accounts</a>
+        </nav>
+        <div class="admin-sidebar-footer"><span class="sidebar-user"><%= staff.name %></span><form action="/admin/logout" method="POST"><button class="sidebar-logout" type="submit">Sign out</button></form></div>
+    </aside>
+    <main class="dashboard-container staff-dashboard admin-main">
+        <section class="admin-page-heading"><div><span class="eyebrow">ADMINISTRATOR WORKSPACE</span><h1>Dashboard</h1><p>Review project activity and manage portal accounts.</p></div></section>
+        <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+        <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <% if (stats.pending > 0) { %><a class="admin-review-notice" href="/admin/proposals" role="status"><span class="notice-icon">!</span><span><strong><%= stats.pending %> proposal<%= stats.pending === 1 ? '' : 's' %> waiting for your review</strong><small>Open the review queue to approve or reject submissions.</small></span><span class="notice-action">Review now →</span></a><% } %>
+        <section class="stats-section staff-stats">
+            <a class="stat-card stat-card-link" href="/admin/students"><span class="stat-label">STUDENT ACCOUNTS</span><strong><%= stats.students %></strong></a>
+            <div class="stat-card"><span class="stat-label">PROPOSALS</span><strong><%= stats.projects %></strong></div>
+            <div class="stat-card"><span class="stat-label">AWAITING REVIEW</span><strong><%= stats.pending %></strong></div>
+            <a class="stat-card stat-card-link" href="/admin/staff"><span class="stat-label">STAFF ACCOUNTS</span><strong><%= stats.supervisors %></strong></a>
+        </section>
+
+        <footer class="dashboard-footer"><a href="/supervisor/login">Supervisor sign in</a> · RP Musanze Final Year Project Portal</footer>
+    </main>
+</body>
+</html>
